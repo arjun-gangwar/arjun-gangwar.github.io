@@ -45,12 +45,6 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
     <slot name="head" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={SITE_TITLE}
-      href={new URL('rss.xml', Astro.site)}
-    />
     <script is:inline>
       // Resolve theme before first paint to avoid a flash of the wrong theme.
       (() => {

@@ -13,6 +13,13 @@ Pagefind search, giscus comments) and GoatCounter analytics.
 
 ## Writing a post
 
+> **Blog, tags and RSS are currently disabled.** Their routes are renamed
+> with a leading underscore (`src/pages/_blog/`, `src/pages/_tags/`,
+> `src/pages/_rss.xml.ts`, `src/pages/og/_[...slug].png.ts`), which Astro
+> ignores, and the Blog/Tags nav links and RSS links are removed. To
+> re-enable, drop the underscores and restore the links in `Header.astro`,
+> `Footer.astro` and `BaseLayout.astro`.
+
 Add a `.md` or `.mdx` file to `src/content/blog/`:
 
 ```yaml
@@ -49,10 +56,8 @@ The landing page is `src/pages/index.astro`. The bio is plain HTML inside the
 `<BaseLayout>` block — edit the two `<p>` paragraphs directly (links, bold,
 etc. all work as normal HTML). The page pulls in three other pieces:
 
-- **Headshot**: currently the placeholder `public/photo.svg`. Drop your real
-  photo at `public/photo.jpg` and change the `<img src="/photo.svg">` to
-  `/photo.jpg` in `index.astro`. It renders at 150×150, so a square crop
-  (~300×300px or larger) looks best.
+- **Headshot**: `public/photo.jpg` (3:4 portrait, 600×800), shown at
+  210×280. Replace the file with another 3:4 crop to change it.
 - **Social links**: edit the `SOCIALS` object in `src/consts.ts` (email,
   Scholar, GitHub, LinkedIn, X). Remove a line there to drop it from the
   page; the display list itself is `src/components/SocialLinks.astro`.

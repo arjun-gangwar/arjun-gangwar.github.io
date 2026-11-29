@@ -16,7 +16,7 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
     Also on <a
       href="https://scholar.google.com/citations?user=FfOAhbsAAAAJ&hl=en"
       >Google Scholar</a
-    >.
+    >. * denotes equal contribution.
   </p>
   {
     years.map((year) => (
@@ -26,8 +26,8 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
           {byYear.get(year)!.map((pub) => (
             <li>
               <p class="title">
-                {pub.arxiv ? (
-                  <a href={`https://arxiv.org/abs/${pub.arxiv}`}>{pub.title}</a>
+                {pub.arxiv || pub.pdf ? (
+                  <a href={pub.arxiv ? `https://arxiv.org/abs/${pub.arxiv}` : pub.pdf}>{pub.title}</a>
                 ) : (
                   pub.title
                 )}
@@ -36,7 +36,7 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
                 {pub.authors.map((author, i) => (
                   <>
                     {i > 0 && ', '}
-                    {author === 'Arjun Gangwar' ? <strong>{author}</strong> : author}
+                    {author.replace(/\*$/, '') === 'Arjun Gangwar' ? <strong>{author}</strong> : author}
                   </>
                 ))}
               </p>
