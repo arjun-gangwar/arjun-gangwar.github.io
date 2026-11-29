@@ -9,7 +9,6 @@ export const SOCIALS = {
   // TODO: replace with your actual usernames
   github: 'https://github.com/arjun-gangwar',
   linkedin: 'https://www.linkedin.com/in/arjungangwar',
-  twitter: 'https://x.com/arjungangwar',
 };
 
 // Giscus (comments) — fill these in after setting up at https://giscus.app

@@ -22,6 +22,10 @@ export const UPDATES: Update[] = [
     html: `Paper accepted at the Multi-LLL Workshop, AACL 2026: ${arxiv('2610.14826', 'Cross-Lingual TTS for Indian Languages: A Benchmark and Inference-Time Duration Estimation Strategies')}.`,
   },
   {
+    date: '2026-10-01',
+    html: 'Attended <a href="https://interspeech2026.org/">Interspeech 2026</a> in Sydney, Australia.',
+  },
+  {
     date: '2026-06-10',
     html: `New preprint: ${arxiv('2606.14750', 'Pixel-TTS: Image based Text Rendering for Robust Text-to-Speech')}.`,
   },

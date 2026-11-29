@@ -30,7 +30,7 @@ export const PUBLICATIONS: Publication[] = [
   {
     key: 'arigala2026pixeltts',
     title: 'Pixel-TTS: Image based Text Rendering for Robust Text-to-Speech',
-    authors: ['Adarsh Arigala', 'Arjun Gangwar', 'Yova Kementchedjhieva', 'Umesh S'],
+    authors: ['Adarsh Arigala', 'Arjun Gangwar', 'Umesh S', 'Yova Kementchedjhieva'],
     venue: 'Under review at ARR (Oct 2026)',
     year: 2026,
     arxiv: '2606.14750',
@@ -82,7 +82,7 @@ export const PUBLICATIONS: Publication[] = [
     key: 'gangwar2025multilingualasr',
     title: 'Building Robust and Scalable Multilingual ASR for Indian Languages',
     authors: ['Arjun Gangwar', 'Kaousheik Jayakumar', 'Umesh S'],
-    venue: 'ASRU MADASR 2.0 (ASRU 2025)',
+    venue: 'MADASR 2.0 Challenge (ASRU 2025)',
     year: 2025,
     arxiv: '2511.15418',
   },
