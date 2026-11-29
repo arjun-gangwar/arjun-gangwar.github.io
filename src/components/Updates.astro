@@ -4,18 +4,44 @@ import { UPDATES } from '../data/updates';
 const fmt = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' });
 ---
 
-<ul class="updates">
-  {
-    UPDATES.map(({ date, html }) => (
-      <li>
-        <span class="date muted">{fmt.format(new Date(date))}</span>
-        <span set:html={html} />
-      </li>
-    ))
-  }
-</ul>
+<div class="updates-scroll" tabindex="0" role="region" aria-label="Updates">
+  <ul class="updates">
+    {
+      UPDATES.map(({ date, html }) => (
+        <li>
+          <span class="date muted">{fmt.format(new Date(date))}</span>
+          <span set:html={html} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
 
 <style>
+  .updates-scroll {
+    position: relative; /* so li.offsetTop is measured from this box */
+    max-height: 19rem; /* fallback; the script fits it to 5 updates */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.5rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding-block: 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+    /* Fade the bottom edge to hint there's more below. */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 0.9rem), transparent);
+  }
+
+  .updates-scroll.at-end {
+    mask-image: none;
+  }
+
+  .updates-scroll:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .updates {
     list-style: none;
     padding: 0;
@@ -28,6 +54,10 @@ const fmt = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' });
     margin-bottom: 0.6rem;
   }
 
+  .updates li:last-child {
+    margin-bottom: 0;
+  }
+
   .date {
     flex: 0 0 5rem;
     font-size: 0.85rem;
@@ -35,3 +65,32 @@ const fmt = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' });
     white-space: nowrap;
   }
 </style>
+
+<script>
+  const VISIBLE = 5; // number of updates shown before scrolling
+
+  document.querySelectorAll<HTMLElement>('.updates-scroll').forEach((el) => {
+    // Size the box so exactly the first VISIBLE updates fit, whatever their wrapping.
+    const fit = () => {
+      const items = el.querySelectorAll('li');
+      if (items.length <= VISIBLE) {
+        el.style.maxHeight = 'none';
+        return;
+      }
+      const last = items[VISIBLE - 1] as HTMLElement;
+      const pad = parseFloat(getComputedStyle(el).paddingTop);
+      el.style.maxHeight = `${last.offsetTop + last.offsetHeight + pad}px`;
+    };
+    // Drop the bottom fade once the list is scrolled to the end (or doesn't scroll).
+    const update = () =>
+      el.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 4);
+
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', () => {
+      fit();
+      update();
+    });
+    fit();
+    update();
+  });
+</script>
