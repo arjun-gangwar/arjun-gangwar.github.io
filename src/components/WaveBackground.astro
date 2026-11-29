@@ -1,0 +1,158 @@
+---
+// Subtle animated "speech waveform" background. Lines drift slowly and swell
+// near the pointer, like a voice getting louder. Theme-aware, pauses when the
+// tab is hidden, and renders a single still frame for prefers-reduced-motion.
+---
+
+<canvas id="wave-bg" aria-hidden="true"></canvas>
+
+<style>
+  #wave-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('wave-bg') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const LINES = 7;
+    const STEP = 6; // px between sampled points
+
+    let w = 0;
+    let h = 0;
+    let color = '#1a56db';
+    let alpha = 0.18;
+    let running = false;
+    let raf = 0;
+
+    // Pointer state, smoothed so the swell eases in and out.
+    const target = { x: -9999, y: -9999, strength: 0 };
+    const pointer = { x: -9999, y: -9999, strength: 0 };
+
+    // Each line gets its own frequencies and phase so they don't move in sync.
+    const lines = Array.from({ length: LINES }, (_, i) => ({
+      k1: 0.006 + Math.random() * 0.004,
+      k2: 0.017 + Math.random() * 0.01,
+      k3: 0.041 + Math.random() * 0.02,
+      w1: 0.35 + Math.random() * 0.3,
+      w2: 0.8 + Math.random() * 0.5,
+      w3: 1.6 + Math.random() * 0.8,
+      phase: i * 1.7 + Math.random() * 3,
+    }));
+
+    function readTheme() {
+      const styles = getComputedStyle(document.documentElement);
+      color = styles.getPropertyValue('--accent').trim() || color;
+      alpha = document.documentElement.dataset.theme === 'dark' ? 0.22 : 0.16;
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw(t: number) {
+      const time = t / 1000;
+      pointer.x += (target.x - pointer.x) * 0.08;
+      pointer.y += (target.y - pointer.y) * 0.08;
+      pointer.strength += (target.strength - pointer.strength) * 0.05;
+
+      ctx!.clearRect(0, 0, w, h);
+      ctx!.strokeStyle = color;
+      ctx!.lineWidth = 1.2;
+
+      const baseAmp = Math.min(h, 900) * 0.025;
+      const sigmaX = Math.max(140, w * 0.12);
+      const sigmaY = 180;
+
+      lines.forEach((ln, i) => {
+        const base = h * ((i + 1) / (LINES + 1));
+        // Lines nearer the pointer react more.
+        const dy = base - pointer.y;
+        const nearY = Math.exp(-(dy * dy) / (2 * sigmaY * sigmaY));
+
+        ctx!.globalAlpha = alpha * (0.55 + 0.45 * Math.sin(ln.phase + time * 0.2) ** 2);
+        ctx!.beginPath();
+        for (let x = 0; x <= w + STEP; x += STEP) {
+          const dx = x - pointer.x;
+          const swell =
+            pointer.strength * nearY * Math.exp(-(dx * dx) / (2 * sigmaX * sigmaX));
+          const amp = baseAmp * (1 + 3.2 * swell);
+          const y =
+            base +
+            amp *
+              (Math.sin(x * ln.k1 + time * ln.w1 + ln.phase) * 0.6 +
+                Math.sin(x * ln.k2 - time * ln.w2 + ln.phase * 2) * 0.3 +
+                // high-frequency "voiced" texture, only audible near the pointer
+                Math.sin(x * ln.k3 + time * ln.w3) * (0.1 + 0.5 * swell));
+          if (x === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+        }
+        ctx!.stroke();
+      });
+      ctx!.globalAlpha = 1;
+    }
+
+    function loop(t: number) {
+      draw(t);
+      if (running) raf = requestAnimationFrame(loop);
+    }
+
+    function start() {
+      if (running || reduceMotion.matches || document.hidden) return;
+      running = true;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    function redrawStill() {
+      if (!running) draw(4000);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      target.strength = 1;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => (target.strength = 0));
+    window.addEventListener('blur', () => (target.strength = 0));
+
+    window.addEventListener('resize', () => {
+      resize();
+      redrawStill();
+    });
+    document.addEventListener('visibilitychange', () =>
+      document.hidden ? stop() : start()
+    );
+    document.addEventListener('theme-change', () => {
+      readTheme();
+      redrawStill();
+    });
+    reduceMotion.addEventListener('change', () => {
+      stop();
+      start();
+      redrawStill();
+    });
+
+    readTheme();
+    resize();
+    redrawStill();
+    start();
+  }
+</script>
