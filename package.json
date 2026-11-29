@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "cv": "cp ../resume/preview/main_modern.pdf public/cv.pdf"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.2",

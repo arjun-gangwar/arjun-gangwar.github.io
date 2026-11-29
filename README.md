@@ -84,6 +84,12 @@ The `html` field is injected as-is, so inline tags like `<a>`, `<em>`,
 prune old ones occasionally. Layout/styling is in
 `src/components/Updates.astro`.
 
+## Updating the CV
+
+The CV linked in the nav is `public/cv.pdf`, a copy of the PDF compiled from
+`../resume/main_modern.tex` (output in `../resume/preview/main_modern.pdf`).
+After recompiling the LaTeX, run `npm run cv` to copy it in, then commit and push.
+
 ## Other content locations
 
 - Nav bar links: `src/components/Header.astro`
