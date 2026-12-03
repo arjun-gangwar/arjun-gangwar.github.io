@@ -14,6 +14,10 @@ export const UPDATES: Update[] = [
     html: 'Started a research internship with the TTS team at <a href="https://bodhan.ai/">Bodhan AI</a>.',
   },
   {
+    date: '2026-11-15',
+    html: 'Selected to attend the Google DeepMind APAC Research Symposium 2026.',
+  },
+  {
     date: '2026-10-31',
     html: `New preprint (under review at ICASSP 2027): ${arxiv('2611.01268', 'EZ-Ar-VC: Robust Arabic Voice Anonymization with Cross-Dialectal and Cross-Lingual Generalization')}.`,
   },
