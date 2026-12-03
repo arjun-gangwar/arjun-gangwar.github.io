@@ -30,6 +30,16 @@
     let h = 0;
     let color = '#1a56db';
     let alpha = 0.18;
+    let rgb = '26, 86, 219'; // accent as "r, g, b" for gradients
+
+    // Cursor wand sparks (mouse/pen only).
+    let sparksOn = false;
+    let nextSparkAt = 0;
+    let lastMoveAt = 0;
+    const sparks: {
+      x: number; y: number; angle: number; born: number; life: number;
+      reach: number; len: number; phase: number;
+    }[] = [];
     let running = false;
     let raf = 0;
 
@@ -51,6 +61,10 @@
     function readTheme() {
       const styles = getComputedStyle(document.documentElement);
       color = styles.getPropertyValue('--accent').trim() || color;
+      const hex = color.replace('#', '');
+      if (/^[0-9a-f]{6}$/i.test(hex)) {
+        rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+      }
       alpha = document.documentElement.dataset.theme === 'dark' ? 0.22 : 0.16;
     }
 
@@ -103,6 +117,69 @@
         ctx!.stroke();
       });
       ctx!.globalAlpha = 1;
+      drawCursor(t);
+    }
+
+    function drawCursor(now: number) {
+      if (!running || !sparksOn || pointer.strength < 0.02) return;
+      const dark = document.documentElement.dataset.theme === 'dark';
+
+      const time = now / 1000;
+
+      // Wand sparks: occasional short squiggles that shoot out from the pointer,
+      // droop a little and fade. More frequent while the pointer is moving.
+      if (now >= nextSparkAt) {
+        const moving = now - lastMoveAt < 120;
+        const count = Math.random() < 0.35 ? 2 : 1;
+        for (let n = 0; n < count; n++) {
+          sparks.push({
+            x: target.x,
+            y: target.y,
+            angle: Math.random() * Math.PI * 2,
+            born: now,
+            life: 300 + Math.random() * 220,
+            reach: 14 + Math.random() * 16,
+            len: 6 + Math.random() * 5,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+        nextSparkAt = now + (moving ? 90 + Math.random() * 220 : 450 + Math.random() * 900);
+      }
+      while (sparks.length && now - sparks[0].born > sparks[0].life) sparks.shift();
+
+      ctx!.lineCap = 'round';
+      ctx!.lineWidth = 1.3;
+      const SEGS = 5;
+      for (const sp of sparks) {
+        const age = (now - sp.born) / sp.life; // 0 → 1
+        const ease = 1 - (1 - age) * (1 - age);
+        const angle = sp.angle + (Math.random() - 0.5) * 0.15; // crackle
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const head = 6 + sp.reach * ease;
+        const len = sp.len * (1 - age * 0.6);
+        const droop = 10 * age * age;
+        const fade = (dark ? 0.9 : 0.75) * (1 - age) * pointer.strength;
+        let px = 0;
+        let py = 0;
+        for (let k = 0; k <= SEGS; k++) {
+          const s = k / SEGS;
+          const r = head - len + s * len;
+          const wiggle =
+            Math.sin(s * Math.PI * 2 + sp.phase + time * 14) * 1.6 + (Math.random() - 0.5) * 0.9;
+          const x = sp.x + cos * r - sin * wiggle;
+          const y = sp.y + sin * r + cos * wiggle + droop;
+          if (k > 0) {
+            ctx!.strokeStyle = `rgba(${rgb}, ${fade * (0.35 + 0.65 * s)})`;
+            ctx!.beginPath();
+            ctx!.moveTo(px, py);
+            ctx!.lineTo(x, y);
+            ctx!.stroke();
+          }
+          px = x;
+          py = y;
+        }
+      }
     }
 
     function loop(t: number) {
@@ -126,6 +203,8 @@
     }
 
     window.addEventListener('pointermove', (e) => {
+      sparksOn = e.pointerType !== 'touch';
+      lastMoveAt = performance.now();
       target.x = e.clientX;
       target.y = e.clientY;
       target.strength = 1;
