@@ -14,7 +14,7 @@ export const UPDATES: Update[] = [
     html: 'Started a research internship with the TTS team at <a href="https://bodhan.ai/">Bodhan AI</a>.',
   },
   {
-    date: '2026-11-15',
+    date: '2026-10-31',
     html: 'Selected to attend the Google DeepMind APAC Research Symposium 2026.',
   },
   {
