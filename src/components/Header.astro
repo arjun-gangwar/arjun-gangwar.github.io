@@ -11,9 +11,10 @@ const isActive = (href: string) =>
   <nav>
     <a href="/" class="site-title">{SITE_TITLE}</a>
     <div class="links">
-      <a href="/" class:list={{ active: isActive('/') }}>About</a>
-      <a href="/publications" class:list={{ active: isActive('/publications') }}>Publications</a>
-      <a href="/cv.pdf" target="_blank" rel="noopener">CV</a>
+      <span class="squiggle" aria-hidden="true"></span>
+      <a href="/" class:list={['nav-link', { active: isActive('/') }]}>About</a>
+      <a href="/publications" class:list={['nav-link', { active: isActive('/publications') }]}>Publications</a>
+      <a href="/cv.pdf" class="nav-link" target="_blank" rel="noopener">CV</a>
       <ThemeToggle />
     </div>
   </nav>
@@ -34,9 +35,29 @@ const isActive = (href: string) =>
     gap: 1rem;
   }
 
+  /* Wavy line used for both underlines (masked so it takes any color). */
+  :root {
+    --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0 6 3 T12 3' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
   .site-title {
+    position: relative;
     font-weight: 650;
     color: var(--text);
+  }
+
+  .site-title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.3rem;
+    height: 6px;
+    background: var(--accent);
+    -webkit-mask: var(--squiggle) repeat-x 0 0 / 12px 6px;
+    mask: var(--squiggle) repeat-x 0 0 / 12px 6px;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   .site-title:hover {
@@ -44,24 +65,141 @@ const isActive = (href: string) =>
     color: var(--accent);
   }
 
+  .site-title:hover::after {
+    clip-path: inset(0 0 0 0);
+    animation: squiggle-flow 0.6s linear infinite;
+  }
+
   .links {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 1.1rem;
+    gap: 1rem;
   }
 
   .links a {
+    position: relative;
+    z-index: 1;
+    padding: 0.15rem 0;
     color: var(--text-muted);
     font-size: 0.95rem;
+    transition: color 0.2s ease, transform 0.2s ease;
   }
 
-  .links a:hover {
+  .links a:hover,
+  .links a:focus-visible {
     color: var(--text);
     text-decoration: none;
+  }
+
+  .links a:active {
+    transform: translateY(1px);
   }
 
   .links a.active {
     color: var(--text);
     font-weight: 550;
   }
+
+  /* Squiggle that rests under the active link and slides to the hovered one. */
+  .squiggle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 6px;
+    background: var(--accent);
+    -webkit-mask: var(--squiggle) repeat-x 0 0 / 12px 6px;
+    mask: var(--squiggle) repeat-x 0 0 / 12px 6px;
+    opacity: 0;
+    pointer-events: none;
+    animation: squiggle-flow 1.6s linear infinite;
+    transition:
+      transform 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+      width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+      opacity 0.25s ease;
+  }
+
+  /* Ripples faster while a link is hovered, like a voice picking up. */
+  .squiggle.excited {
+    animation-duration: 0.45s;
+  }
+
+  .squiggle.no-anim {
+    transition: none;
+  }
+
+  @keyframes squiggle-flow {
+    to {
+      -webkit-mask-position: 12px 0;
+      mask-position: 12px 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    nav {
+      padding-inline: 1rem;
+      gap: 0.5rem;
+    }
+    .links {
+      gap: 0.7rem;
+    }
+    .links a {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .squiggle,
+    .site-title:hover::after {
+      animation: none;
+    }
+    .squiggle {
+      transition: opacity 0.25s ease;
+    }
+    .site-title::after {
+      transition: none;
+    }
+  }
 </style>
+
+<script>
+  const links = document.querySelector<HTMLElement>('header .links');
+  const line = links?.querySelector<HTMLElement>('.squiggle');
+
+  if (links && line) {
+    const items = [...links.querySelectorAll<HTMLAnchorElement>('.nav-link')];
+    const active = items.find((a) => a.classList.contains('active'));
+
+    const moveTo = (el: HTMLElement | undefined, excited = false) => {
+      line.classList.toggle('excited', excited);
+      if (!el) {
+        line.style.opacity = '0';
+        return;
+      }
+      const y = el.offsetTop + el.offsetHeight - 1;
+      line.style.transform = `translate(${el.offsetLeft}px, ${y}px)`;
+      line.style.width = `${el.offsetWidth}px`;
+      line.style.opacity = '1';
+    };
+
+    // Place under the active link instantly, then enable the glide.
+    const settle = () => {
+      line.classList.add('no-anim');
+      moveTo(active);
+      requestAnimationFrame(() => requestAnimationFrame(() => line.classList.remove('no-anim')));
+    };
+    settle();
+
+    items.forEach((a) => {
+      a.addEventListener('pointerenter', () => moveTo(a, true));
+      a.addEventListener('focus', () => moveTo(a, true));
+      a.addEventListener('blur', () => moveTo(active));
+    });
+    links.addEventListener('pointerleave', () => moveTo(active));
+
+    // Fonts loading or a resize can shift link positions.
+    window.addEventListener('resize', settle);
+    document.fonts?.ready.then(settle);
+  }
+</script>
