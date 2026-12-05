@@ -87,7 +87,7 @@ prune old ones occasionally. Layout/styling is in
 ## Updating the CV
 
 The CV linked in the nav is `public/cv.pdf`, built from
-`../resume/main_more_modern.tex`. After editing the LaTeX, run `npm run cv`:
+`../resume/main_modern_021226.tex`. After editing the LaTeX, run `npm run cv`:
 it recompiles with Tectonic (output in `../resume/preview/`) and copies the
 PDF in. Then commit and push.
 

@@ -10,7 +10,7 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
-    "cv": "tectonic --outdir ../resume/preview ../resume/main_more_modern.tex && cp ../resume/preview/main_more_modern.pdf public/cv.pdf"
+    "cv": "tectonic --outdir ../resume/preview ../resume/main_modern_021226.tex && cp ../resume/preview/main_modern_021226.pdf public/cv.pdf"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.2",
